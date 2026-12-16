@@ -4,12 +4,21 @@
 
 | Source | Licence | Obligations | Où c'est tracé |
 |---|---|---|---|
-| Moroccan Zellige (Kaggle) | **à recopier depuis la page du jeu** | citer l'auteur du jeu ; respecter un éventuel usage non commercial | ci-dessous + rapport |
+| Moroccan Zellige (Kaggle) | **ODbL 1.0** (base de données) · **DbCL 1.0** (contenu) | citer le jeu et son auteur ; une base dérivée publiée reste sous ODbL | ci-dessous + `data/licenses.csv` + rapport |
 | Wikimedia Commons | domaine public, CC0, CC BY, CC BY-SA (filtrées par le script) | **attribution** de chaque auteur ; CC BY-SA : les images dérivées publiées restent sous CC BY-SA | `data/licenses.csv` (une ligne par image) |
 | Photos de l'équipe (si utilisées) | au choix de l'équipe (ex. CC BY 4.0) | — | ajouter une ligne dans `data/licenses.csv` |
 
-Référence complète du jeu Kaggle (à compléter) :
-> Auteur, *titre du jeu*, Kaggle, année, URL, licence.
+Référence complète du jeu Kaggle :
+> anassiguedmi, *Moroccan Zellige*, Kaggle, version 1,
+> https://www.kaggle.com/datasets/anassiguedmi/moroccan-zellige — licence Open Database License
+> (ODbL 1.0), contenu sous Database Contents License (DbCL 1.0). Consulté le 16/12/2026.
+
+Points d'attention sur ce jeu :
+* La licence ODbL/DbCL est celle choisie par l'auteur du jeu. Les photos semblent provenir du web
+  (certaines portent un **filigrane**) : leurs auteurs d'origine ne sont pas identifiés. On les
+  utilise donc uniquement pour l'entraînement et l'évaluation dans un cadre pédagogique, et on
+  préfère des images Wikimedia (auteur et licence connus) pour les figures du rapport et la démo.
+* Seul le dossier `true/` (983 zelliges) est utilisé ; `false/` (autres carreaux peints) est écarté.
 
 **Images générées** affichées dans le rapport ou la démo à partir d'une image Wikimedia
 CC BY-SA : ce sont des œuvres dérivées → citer l'auteur original et indiquer la licence CC BY-SA.

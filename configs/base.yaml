@@ -12,7 +12,7 @@ paths:
 
 data:
   size: 128                             # 128 (recommandé pour démarrer) ou 256
-  kaggle_slug: "A_COMPLETER/moroccan-zellige"   # identifiant du jeu Kaggle (voir data/README.md)
+  kaggle_slug: "anassiguedmi/moroccan-zellige"   # https://www.kaggle.com/datasets/anassiguedmi/moroccan-zellige
   split: [0.70, 0.15, 0.15]             # entraînement / validation / test
   mask_types: [square, central, irregular]
   train_ratio_range: [0.05, 0.45]       # taille des trous tirée au hasard pendant l'entraînement

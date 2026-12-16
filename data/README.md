@@ -7,15 +7,21 @@ téléchargement, cette fiche et le registre des licences `licenses.csv`.
 
 | | |
 |---|---|
-| Contenu | photographies de zelliges marocains |
-| Taille | environ 1 560 fichiers, 37,5 Mo (d'après le sujet) |
-| Utilisation | 1 000 à 1 500 images, redimensionnées en 128×128 (ou 256×256) |
-| Licence | **à recopier depuis la page Kaggle du jeu** → `docs/licences.md` |
-| Téléchargement | `python data/download_kaggle.py --slug <proprietaire>/<nom-du-jeu>` |
+| Page | https://www.kaggle.com/datasets/anassiguedmi/moroccan-zellige |
+| Contenu | jeu de **classification** : `true/` = zelliges (983 images), `false/` = autres carreaux peints (577) |
+| Taille | 1 560 fichiers JPEG, 37,5 Mo, découpés par l'auteur en train / validation / test |
+| Utilisation | **`true/` uniquement** ; notre propre découpage (voir §3), celui de Kaggle est ignoré |
+| Licence | ODbL 1.0 (base) · DbCL 1.0 (contenu) → `docs/licences.md` |
+| Remarques | certaines images portent un filigrane ; le jeu contient des copies en niveaux de gris et des variantes de couleur d'un même motif (traitées au §3) |
 
-Le slug est la fin de l'URL du jeu (`https://www.kaggle.com/datasets/<slug>`) ; le reporter aussi
-dans `configs/base.yaml` (`data.kaggle_slug`). Il faut un jeton API Kaggle
-(Kaggle → *Settings* → *API* → *Create New Token*).
+Téléchargement, au choix :
+
+```bash
+# sans jeton : bouton « Download » de la page Kaggle, puis
+python data/download_kaggle.py --zip ~/Downloads/archive.zip
+# avec jeton API Kaggle (Settings → API → Create New Token)
+python data/download_kaggle.py
+```
 
 ## 2. Complément : Wikimedia Commons
 
@@ -41,7 +47,7 @@ python -m src.prepare_data --sources data/raw/kaggle data/raw/wikimedia --patche
 |---|---|
 | Recadrage | carré central (ou patchs aléatoires pour les grandes images) |
 | Taille | 128×128, interpolation bicubique |
-| Doublons | empreinte dHash, distance de Hamming ≤ 4 → supprimés |
+| Doublons | même structure (dHash, Hamming ≤ 4) **et** mêmes couleurs → supprimés ; même motif en d'autres couleurs → gardé mais **dans le même groupe** (même split) |
 | Découpage | 70 % train / 15 % val / 15 % test, **par image source** (pas de fuite entre splits) |
 | Sortie | `data/processed/images_128/*.png` + `data/processed/splits.csv` |
 
@@ -57,10 +63,17 @@ Tailles : **10 %, 20 %, 40 %** de la surface. À l'entraînement : forme et tail
 hasard entre 5 % et 45 %. À l'évaluation : masques **déterministes** (mêmes trous pour toutes
 les méthodes).
 
-## 5. Statistiques (à compléter après préparation)
+## 5. Statistiques
+
+Préparation du 16/12/2026 (`--sources data/raw/kaggle`, 128×128, graine 42 de `configs/base.yaml`) :
+983 images `true/` → **958 gardées**, 25 doublons supprimés (surtout des copies en niveaux de gris),
+131 variantes de couleur regroupées avec leur motif → 827 groupes indépendants.
 
 | | train | val | test |
 |---|---|---|---|
-| Kaggle | | | |
-| Wikimedia | | | |
-| **Total** | | | |
+| Kaggle — images | 672 | 141 | 145 |
+| Kaggle — groupes (motifs distincts) | 579 | 124 | 124 |
+| Wikimedia | – | – | – |
+| **Total images** | **672** | **141** | **145** |
+
+Wikimedia : à ajouter (téléchargement interrompu, à relancer).

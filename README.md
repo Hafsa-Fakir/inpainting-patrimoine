@@ -34,7 +34,7 @@ installe les dépendances et monte Google Drive pour conserver données et check
 
 ```bash
 # 1. Données (voir data/README.md)
-python data/download_kaggle.py --slug <proprietaire>/<jeu-zellige>
+python data/download_kaggle.py --zip ~/Downloads/archive.zip    # ou sans --zip avec un jeton Kaggle
 python data/fetch_wikimedia.py --limit 400                  # complément optionnel, licences libres
 python -m src.prepare_data --sources data/raw/kaggle data/raw/wikimedia --patches 4
 

@@ -5,9 +5,12 @@
 
 * Image plus petite que 2×taille : recadrage carré central puis redimensionnement.
 * Grande image (Wikimedia) et --patches N > 0 : N patchs carrés aléatoires par image.
-* Doublons quasi identiques supprimés (empreinte dHash, distance de Hamming ≤ 4).
+* Doublons : même structure (dHash en niveaux de gris, distance de Hamming ≤ 4) ET mêmes couleurs
+  (vignettes 16×16 proches) → supprimés. Même structure mais autres couleurs (variante de couleur
+  d'un même motif, fréquent dans le jeu Kaggle) → gardée, mais dans le même groupe que l'original.
 * Découpage PAR IMAGE SOURCE : tous les patchs d'une même photo vont dans le même split,
-  sinon le test contiendrait des morceaux d'images vues à l'entraînement (fuite).
+  sinon le test contiendrait des morceaux d'images vues à l'entraînement (fuite). De même, les
+  variantes de couleur d'un même motif restent ensemble.
 """
 from __future__ import annotations
 
@@ -27,6 +30,14 @@ def dhash(img: Image.Image) -> int:
     g = np.asarray(img.convert("L").resize((9, 8), Image.BILINEAR), dtype=np.int16)
     bits = (g[:, 1:] > g[:, :-1]).flatten()
     return int("".join("1" if b else "0" for b in bits), 2)
+
+
+def color_sig(img: Image.Image) -> np.ndarray:
+    """Vignette 16×16 en couleur : distingue deux variantes de couleur d'un même motif."""
+    return np.asarray(img.resize((16, 16), Image.BILINEAR), dtype=np.float32)
+
+
+COLOR_DUP = 12.0  # écart moyen (sur 255) sous lequel deux images de même structure sont des doublons
 
 
 def center_square(img: Image.Image) -> Image.Image:
@@ -69,7 +80,9 @@ def main():
         raise SystemExit(f"aucune image trouvée dans {sources} — voir data/README.md")
     print(f"{len(files)} fichiers trouvés")
 
-    records, hashes, skipped = [], [], {"illisible": 0, "trop_petite": 0, "doublon": 0}
+    records, hashes, sigs, groups_of = [], [], [], []
+    skipped = {"illisible": 0, "trop_petite": 0, "doublon": 0}
+    n_variants = 0
     for gid, path in enumerate(tqdm(files, desc="préparation")):
         try:
             img = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
@@ -84,15 +97,22 @@ def main():
         src = next(s for s in sources if s in path.parents)
         for k, crop in enumerate(crops):
             crop = crop.resize((size, size), Image.BICUBIC)
-            h = dhash(crop)
-            if hashes and (np.bitwise_count(np.array(hashes, dtype=np.uint64) ^ np.uint64(h)) <= 4).any():
-                skipped["doublon"] += 1
-                continue
+            h, sig, group = dhash(crop), color_sig(crop), gid
+            if hashes:
+                close = np.flatnonzero(np.bitwise_count(np.array(hashes, dtype=np.uint64) ^ np.uint64(h)) <= 4)
+                if any(np.abs(sigs[j] - sig).mean() < COLOR_DUP for j in close):
+                    skipped["doublon"] += 1
+                    continue
+                if len(close):  # même motif, autres couleurs : on garde, dans le même groupe
+                    group = groups_of[close[0]]
+                    n_variants += 1
             hashes.append(h)
+            sigs.append(sig)
+            groups_of.append(group)
             name = f"{len(records):05d}.png"
             crop.save(img_dir / name)
             records.append(dict(file=f"{img_dir.name}/{name}", source=src.name,
-                                original=str(path.relative_to(src)).replace("\\", "/"), group=gid))
+                                original=str(path.relative_to(src)).replace("\\", "/"), group=group))
 
     df = pd.DataFrame(records)
     # découpage par groupe (image source)
@@ -109,6 +129,8 @@ def main():
 
     print(f"{len(df)} images gardées → {img_dir}")
     print(f"écartées : {skipped}")
+    print(f"variantes de couleur gardées (regroupées avec leur motif) : {n_variants}")
+    print(f"groupes (images sources indépendantes) : {df['group'].nunique()}")
     print(df["split"].value_counts().to_string())
     print(f"découpage écrit dans {splits_csv}")
 
