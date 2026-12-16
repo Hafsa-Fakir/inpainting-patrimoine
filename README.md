@@ -22,8 +22,8 @@ de masque (carré, central, irrégulier).
 ## Installation
 
 ```bash
-git clone https://github.com/ORGANISATION/DEPOT.git
-cd DEPOT
+git clone https://github.com/Hafsa-Fakir/inpainting-patrimoine.git
+cd inpainting-patrimoine
 pip install -r requirements.txt
 ```
 
