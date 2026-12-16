@@ -26,3 +26,6 @@ kaggle.json
 # Système
 .DS_Store
 Thumbs.db
+
+# Zip des données préparées (à déposer sur Google Drive, pas dans Git)
+inpainting_donnees.zip

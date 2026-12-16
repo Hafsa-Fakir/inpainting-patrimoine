@@ -28,7 +28,9 @@ pip install -r requirements.txt
 ```
 
 Sur Colab : ouvrir directement les notebooks de `notebooks/`. La première cellule clone le dépôt,
-installe les dépendances et monte Google Drive pour conserver données et checkpoints.
+installe les dépendances, monte Google Drive (checkpoints et résultats y sont conservés) et
+extrait les données de `Mon Drive/inpainting/inpainting_donnees.zip`.
+**Pas à pas (jeton GitHub, Drive, GPU, reprise après coupure) : [docs/guide_colab.md](docs/guide_colab.md).**
 
 ## Lancement (ordre des étapes)
 
