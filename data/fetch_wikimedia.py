@@ -24,16 +24,25 @@ OK_LICENSES = re.compile(r"^(public domain|pd|cc0|cc[- ]by([- ]sa)?)([- ]\d(\.\d
 FIELDS = ["file", "source", "title", "author", "license", "license_url", "url", "page_url"]
 
 
+def polite_get(url: str, params: dict | None = None, timeout: int = 60) -> requests.Response:
+    """GET qui respecte les limites de Wikimedia : en cas de 429/503, attend le délai demandé
+    (en-tête Retry-After) ou un délai croissant (5, 10, 20, 40… s, plafonné à 120 s)."""
+    for attempt in range(8):
+        r = requests.get(url, params=params, headers=HEADERS, timeout=timeout)
+        if r.status_code not in (429, 503):
+            return r
+        retry = r.headers.get("Retry-After", "")
+        wait = int(retry) if retry.isdigit() else min(5 * 2 ** attempt, 120)
+        print(f"  [serveur saturé ({r.status_code})] nouvelle tentative dans {wait} s", flush=True)
+        time.sleep(wait)
+    return r
+
+
 def api(params: dict) -> dict:
     params = {"format": "json", "formatversion": 2, **params}
-    for attempt in range(5):
-        r = requests.get(API, params=params, headers=HEADERS, timeout=60)
-        if r.status_code == 429:
-            time.sleep(2 ** attempt)
-            continue
-        r.raise_for_status()
-        return r.json()
+    r = polite_get(API, params)
     r.raise_for_status()
+    return r.json()
 
 
 def category_files(category: str, depth: int, seen: set) -> list[str]:
@@ -96,6 +105,7 @@ def main():
             batch = [t for t in titles[i:i + 50] if t not in existing]
             if not batch:
                 continue
+            time.sleep(1)
             d = api({"action": "query", "titles": "|".join(batch), "prop": "imageinfo",
                      "iiprop": "url|extmetadata|size", "iiurlwidth": args.width})
             for page in d["query"]["pages"]:
@@ -110,8 +120,9 @@ def main():
                 url = info.get("thumburl") or info["url"]
                 ext = Path(url.split("?")[0]).suffix.lower() or ".jpg"
                 name = f"wm_{page['pageid']}{ext}"
-                r = requests.get(url, headers=HEADERS, timeout=120)
+                r = polite_get(url, timeout=120)
                 if r.status_code != 200:
+                    print(f"  [ignorée] {page['title']} (HTTP {r.status_code})")
                     continue
                 (out / name).write_bytes(r.content)
                 w.writerow(dict(file=f"wikimedia/{name}", source="Wikimedia Commons", title=page["title"],
@@ -119,7 +130,7 @@ def main():
                                 license=lic, license_url=meta.get("LicenseUrl", {}).get("value", ""),
                                 url=info["url"].split("?")[0], page_url=info.get("descriptionurl", "")))
                 kept += 1
-                time.sleep(0.2)  # politesse envers le serveur
+                time.sleep(0.5)  # politesse envers le serveur
     print(f"{kept} images téléchargées dans {out} | {refused} refusées (licence non compatible)")
     print(f"licences : {lic_path}")
 
