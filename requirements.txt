@@ -1,0 +1,15 @@
+# torch / torchvision sont déjà installés sur Colab et Kaggle (ne pas les réinstaller là-bas)
+torch>=2.1
+torchvision>=0.16
+numpy>=2.0
+opencv-python-headless>=4.8
+pillow>=10
+pandas>=2.0
+matplotlib>=3.7
+pyyaml>=6.0
+tqdm>=4.66
+scikit-image>=0.22
+lpips>=0.1.4
+gradio>=4.40
+kagglehub>=0.2
+requests>=2.31

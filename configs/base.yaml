@@ -1,0 +1,32 @@
+# Paramètres communs à toutes les expériences.
+# Toute valeur peut être surchargée en ligne de commande : --set data.size=256 train.epochs=10
+seed: 42
+device: auto            # auto | cuda | cpu
+
+paths:
+  raw: data/raw                         # images brutes (Kaggle + Wikimedia)
+  processed: data/processed             # images redimensionnées + splits.csv
+  splits: data/processed/splits.csv
+  checkpoints: checkpoints              # sur Colab : /content/drive/MyDrive/inpainting/checkpoints
+  results: results
+
+data:
+  size: 128                             # 128 (recommandé pour démarrer) ou 256
+  kaggle_slug: "A_COMPLETER/moroccan-zellige"   # identifiant du jeu Kaggle (voir data/README.md)
+  split: [0.70, 0.15, 0.15]             # entraînement / validation / test
+  mask_types: [square, central, irregular]
+  train_ratio_range: [0.05, 0.45]       # taille des trous tirée au hasard pendant l'entraînement
+  augment: dihedral                     # dihedral (zelliges) | hflip | none (manuscrits : le texte a un sens)
+  num_workers: 2
+
+eval:
+  methods: [telea, ns, gan, vqvae_pixelcnn]
+  mask_types: [square, central, irregular]
+  ratios: [0.10, 0.20, 0.40]            # ~10 %, 20 %, 40 % de l'image
+  n_samples: 4                          # nombre de propositions par image (démo : 4)
+  max_images: null                      # null = tout le split test ; mettre 50 pour un essai rapide
+  batch_size: 8
+  temperature: 1.0                      # PixelCNN : < 1 = plus sage, > 1 = plus varié
+  top_k: null
+  opencv_radius: 5
+  n_figure_examples: 6

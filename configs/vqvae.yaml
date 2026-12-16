@@ -1,0 +1,18 @@
+base: base.yaml
+
+model:
+  ch: 128
+  downsample: 4     # 128×128 → grille 32×32 (mettre 8 si data.size=256)
+  n_res: 2
+  emb_dim: 64
+  num_codes: 512
+  beta: 0.25
+  decay: 0.99
+
+train:
+  epochs: 100
+  batch_size: 32
+  lr: 0.0003
+  log_every: 50
+  sample_every: 5
+  save_every: 1

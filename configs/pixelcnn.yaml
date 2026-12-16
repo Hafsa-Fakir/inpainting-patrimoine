@@ -1,0 +1,17 @@
+base: base.yaml
+
+model:
+  ch: 128
+  n_layers: 12
+  kernel: 5
+  cond_ch: 128
+  cond_blocks: 4
+
+train:
+  epochs: 100
+  batch_size: 32
+  lr: 0.0003
+  latent_dilate: 1    # on élargit le trou d'une case latente (voir models/pixelcnn.py)
+  augment_dihedral: true   # codes pré-calculés pour les 8 symétries (false pour des manuscrits)
+  log_every: 50
+  save_every: 1

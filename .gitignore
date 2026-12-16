@@ -1,0 +1,28 @@
+# Données et modèles lourds : jamais dans Git
+data/raw/
+data/processed/
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+
+# Résultats intermédiaires volumineux (les figures finales, elles, sont versionnées)
+results/train_samples/
+results/temperature_*/
+results/baseline/
+results/metrics_raw.csv
+
+# Vidéo de démo : la déposer en Release GitHub ou sur Drive si > 20 Mo
+demo/*.mp4
+
+# Python / notebooks
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+.env
+kaggle.json
+
+# Système
+.DS_Store
+Thumbs.db
