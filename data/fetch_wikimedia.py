@@ -129,6 +129,7 @@ def main():
                                 author=strip_html(meta.get("Artist", {}).get("value", "inconnu")),
                                 license=lic, license_url=meta.get("LicenseUrl", {}).get("value", ""),
                                 url=info["url"].split("?")[0], page_url=info.get("descriptionurl", "")))
+                f.flush()  # la licence est écrite tout de suite, même si le script est interrompu
                 kept += 1
                 time.sleep(0.5)  # politesse envers le serveur
     print(f"{kept} images téléchargées dans {out} | {refused} refusées (licence non compatible)")
