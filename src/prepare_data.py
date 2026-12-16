@@ -3,8 +3,9 @@
     python -m src.prepare_data --config configs/base.yaml \
         --sources data/raw/kaggle data/raw/wikimedia --patches 4
 
-* Image plus petite que 2×taille : recadrage carré central puis redimensionnement.
-* Grande image (Wikimedia) et --patches N > 0 : N patchs carrés aléatoires par image.
+* Image dont le petit côté est < 4×taille (ex. Kaggle, 256 px) : recadrage carré central.
+* Grande image (Wikimedia, ≥ 4×taille, soit 512 px en 128) et --patches N > 0 : N patchs carrés
+  aléatoires par image (sur une image de 256 px, des patchs se recouvriraient presque entièrement).
 * Doublons : même structure (dHash en niveaux de gris, distance de Hamming ≤ 4) ET mêmes couleurs
   (vignettes 16×16 proches) → supprimés. Même structure mais autres couleurs (variante de couleur
   d'un même motif, fréquent dans le jeu Kaggle) → gardée, mais dans le même groupe que l'original.
@@ -93,7 +94,7 @@ def main():
             skipped["trop_petite"] += 1
             continue
         crops = (list(random_patches(img, args.patches, size, rng))
-                 if args.patches > 0 and min(img.size) >= 2 * size else [center_square(img)])
+                 if args.patches > 0 and min(img.size) >= 4 * size else [center_square(img)])
         src = next(s for s in sources if s in path.parents)
         for k, crop in enumerate(crops):
             crop = crop.resize((size, size), Image.BICUBIC)
