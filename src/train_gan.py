@@ -57,7 +57,9 @@ def main():
         print(f"reprise à l'époque {start}")
 
     tl, vl = make_loaders(cfg, t["batch_size"])
-    log = CSVLogger(results_dir(cfg, "logs") / "gan_train.csv", resume=args.resume)
+    log = CSVLogger(results_dir(cfg, "logs") / "gan_train.csv",
+                    ["epoch", "step", "d", "g", "hole", "valid", "adv", "perc", "ms", "val_psnr", "vram_mb"],
+                    resume=args.resume)
     fixed = next(iter(vl))
     step = start * len(tl)
 

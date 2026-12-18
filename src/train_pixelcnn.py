@@ -81,7 +81,8 @@ def main():
         model.load_state_dict(ck["model"]); opt.load_state_dict(ck["opt"])
         start = ck["epoch"] + 1
 
-    log = CSVLogger(results_dir(cfg, "logs") / "pixelcnn_train.csv", resume=args.resume)
+    log = CSVLogger(results_dir(cfg, "logs") / "pixelcnn_train.csv",
+                    ["epoch", "step", "ce", "bits", "val_ce", "vram_mb"], resume=args.resume)
     rng = np.random.default_rng(cfg["seed"] + start)
     bs, n = t["batch_size"], len(tr_codes)
     steps_per_epoch = max(1, n // bs)

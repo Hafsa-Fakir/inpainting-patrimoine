@@ -30,18 +30,29 @@ def make_loaders(cfg: dict, batch_size: int):
 
 
 class CSVLogger:
-    def __init__(self, path: Path, resume: bool = False):
+    """Journal CSV à colonnes FIXES : lignes d'entraînement et de validation partagent le même
+    en-tête, les colonnes absentes d'une ligne restent vides (NaN avec pandas)."""
+
+    def __init__(self, path: Path, fields: list[str], resume: bool = False):
         self.path = path
+        self.fields = ["time", *fields]
         path.parent.mkdir(parents=True, exist_ok=True)
-        self._fields = None
-        if not resume and path.exists():
-            path.unlink()
+        if path.exists():
+            if not resume:
+                path.unlink()
+            else:
+                with open(path, newline="", encoding="utf-8") as f:
+                    header = next(csv.reader(f), None)
+                if header != self.fields:  # ancien format : on le met de côté au lieu d'y ajouter
+                    old = path.with_name(path.stem + ".ancien.csv")
+                    path.replace(old)
+                    print(f"⚠️ journal à l'ancien format déplacé vers {old}")
 
     def log(self, **row):
         row = {"time": round(time.time(), 1), **row}
         new = not self.path.exists()
         with open(self.path, "a", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=list(row.keys()))
+            w = csv.DictWriter(f, fieldnames=self.fields, restval="")  # clé inconnue → erreur
             if new:
                 w.writeheader()
             w.writerow(row)

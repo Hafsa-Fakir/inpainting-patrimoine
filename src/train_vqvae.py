@@ -38,7 +38,9 @@ def main():
         start = ck["epoch"] + 1
 
     tl, vl = make_loaders(cfg, t["batch_size"])
-    log = CSVLogger(results_dir(cfg, "logs") / "vqvae_train.csv", resume=args.resume)
+    log = CSVLogger(results_dir(cfg, "logs") / "vqvae_train.csv",
+                    ["epoch", "step", "rec", "vq", "perplexity", "val_psnr", "val_perplexity", "vram_mb"],
+                    resume=args.resume)
     fixed = next(iter(vl))[0][:8]
     step = start * len(tl)
 
