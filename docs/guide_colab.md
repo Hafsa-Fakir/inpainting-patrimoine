@@ -2,7 +2,7 @@
 
 Les entraînements demandent un GPU. Sur un PC sans GPU adapté, il faudrait environ 26 h pour le GAN
 et 5 jours pour le PixelCNN (mesuré le 16/12/2026). Sur le GPU T4 gratuit de Colab, comptez
-**1 à 3 h par notebook**.
+**1 à 2 h par notebook**.
 
 Tout ce qui compte (modèles `.pt`, journaux, images d'exemple) est enregistré **sur votre Google
 Drive**, dans `Mon Drive/inpainting/`. Si la session Colab se coupe, rien n'est perdu.
@@ -54,13 +54,13 @@ généralement qu'un seul GPU à la fois.
 2. Accepter l'accès à Google Drive quand la fenêtre s'ouvre.
 3. La première cellule doit afficher `données extraites de …/inpainting_donnees.zip` et
    `Tesla T4, 15360 MiB`.
-4. Durée indicative : VQ-VAE 20-30 min, puis PixelCNN 20-40 min.
+4. Durée indicative : VQ-VAE 1 à 1,5 h (400 époques), puis PixelCNN environ 40 min (30 époques).
 5. Vérifier après le VQ-VAE (graphiques sous la cellule) : **PSNR de reconstruction ≳ 25 dB** et
    une **perplexité élevée** (beaucoup de codes utilisés). Sinon, le signaler avant de continuer.
 
 ### Notebook 03 : GAN
 1. Importer `notebooks/03_modele_gan.ipynb`, choisir le **GPU T4**, puis **Tout exécuter**.
-2. Durée estimée : 1 à 2 h pour 150 époques. Au premier lancement, les poids VGG (528 Mo) sont
+2. Durée estimée : 30 à 45 min pour 60 époques (version courte ; `--set train.epochs=150` pour la version longue, environ 2 h). Au premier lancement, les poids VGG (528 Mo) sont
    téléchargés automatiquement.
 3. Toutes les 5 époques, une image d'exemple est écrite dans
    `Mon Drive/inpainting/results/train_samples/`. On peut l'ouvrir pendant l'entraînement pour suivre

@@ -6,7 +6,7 @@ model:
   disc_base: 64
 
 train:
-  epochs: 150
+  epochs: 60        # ~2 500 pas, version courte (150 = version longue, ~2 h sur T4)
   batch_size: 16
   lr_g: 0.0001
   lr_d: 0.0004      # TTUR : le discriminateur apprend plus vite
