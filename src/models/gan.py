@@ -114,10 +114,16 @@ class VGGPerceptual(nn.Module):
         return F.l1_loss(self.feats(a), self.feats(b))
 
 
-def mode_seeking_loss(out1, out2, z1, z2, eps=1e-5):
-    """Mode seeking (Mao et al., 2019) : pénalise des sorties identiques pour des bruits différents."""
-    ratio = (out1 - out2).abs().mean(dim=(1, 2, 3)) / ((z1 - z2).abs().mean(dim=1) + eps)
-    return (1.0 / (ratio + eps)).mean()
+def mode_seeking_loss(out1, out2, mask, z1, z2, margin=0.15, eps=1e-5):
+    """Mode seeking (d'après Mao et al., 2019), version bornée : pénalise deux propositions trop
+    proches, jusqu'à un écart `margin`, puis s'annule.
+
+    L'écart est mesuré dans le trou seulement. La forme d'origine (1 / écart moyen sur toute l'image)
+    n'est pas bornée et explose pour les petits trous : le générateur y répondait par des aplats de
+    couleurs aléatoires."""
+    diff = ((out1 - out2).abs() * mask).sum(dim=(1, 2, 3)) / (3 * mask.sum(dim=(1, 2, 3)) + eps)
+    ratio = diff / ((z1 - z2).abs().mean(dim=1) + eps)
+    return F.relu(margin - ratio).mean()
 
 
 def n_down_for(size: int) -> int:

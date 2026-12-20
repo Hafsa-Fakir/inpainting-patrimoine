@@ -23,6 +23,10 @@ from .utils import (base_argparser, count_params, get_device, load_checkpoint, l
                     save_checkpoint, seed_everything)
 
 
+# À augmenter quand les pertes changent : un ancien checkpoint est alors mis de côté, pas repris.
+LOSS_VERSION = 2
+
+
 @torch.no_grad()
 def ema_update(ema, model, decay):
     for pe, p in zip(ema.parameters(), model.parameters()):
@@ -48,16 +52,23 @@ def main():
     perc = VGGPerceptual().to(dev) if t["w_perc"] > 0 else None
 
     out = ckpt_dir(cfg) / "gan.pt"
+    log_path = results_dir(cfg, "logs") / "gan_train.csv"
     start = 0
-    if args.resume and out.exists():
-        ck = load_checkpoint(out, dev)
+    ck = load_checkpoint(out, dev) if args.resume and out.exists() else None
+    if ck is not None and ck.get("loss_version", 1) != LOSS_VERSION:
+        for p in (out, log_path):
+            if p.exists():
+                p.replace(p.with_name(f"{p.stem}.v{ck.get('loss_version', 1)}{p.suffix}"))
+        print("ancien checkpoint GAN (pertes différentes) mis de côté : entraînement repris de zéro")
+        ck = None
+    if ck is not None:
         G.load_state_dict(ck["G"]); D.load_state_dict(ck["D"]); G_ema.load_state_dict(ck["G_ema"])
         opt_g.load_state_dict(ck["opt_g"]); opt_d.load_state_dict(ck["opt_d"])
         start = ck["epoch"] + 1
         print(f"reprise à l'époque {start}")
 
     tl, vl = make_loaders(cfg, t["batch_size"])
-    log = CSVLogger(results_dir(cfg, "logs") / "gan_train.csv",
+    log = CSVLogger(log_path,
                     ["epoch", "step", "d", "g", "hole", "valid", "adv", "perc", "ms", "val_psnr", "vram_mb"],
                     resume=args.resume)
     fixed = next(iter(vl))
@@ -87,13 +98,14 @@ def main():
             l_valid = ((1 - mask) * (out1 - img).abs()).sum() / ((1 - mask).sum() * 3 + 1e-6)
             l_adv = -(D(c1, mask).mean() + D(c2, mask).mean()) / 2
             l_perc = perc(c1, img) if perc is not None else torch.zeros((), device=dev)
-            l_ms = mode_seeking_loss(out1 * mask, out2 * mask, z1, z2)
+            l_ms = mode_seeking_loss(out1, out2, mask, z1, z2, t["ms_margin"])
             g_loss = (t["w_hole"] * l_hole + t["w_valid"] * l_valid + t["w_adv"] * l_adv
                       + t["w_perc"] * l_perc + t["w_ms"] * l_ms)
             opt_g.zero_grad(set_to_none=True)
             g_loss.backward()
             opt_g.step()
-            ema_update(G_ema, G, t["ema"])
+            # décroissance progressive : au début, la moyenne ne doit pas garder les poids initiaux
+            ema_update(G_ema, G, min(t["ema"], (1 + step) / (10 + step)))
 
             step += 1
             if step % t["log_every"] == 0:
@@ -123,7 +135,7 @@ def main():
         if (epoch + 1) % t["save_every"] == 0 or epoch + 1 == t["epochs"]:
             save_checkpoint(out, G=G.state_dict(), D=D.state_dict(), G_ema=G_ema.state_dict(),
                             opt_g=opt_g.state_dict(), opt_d=opt_d.state_dict(), epoch=epoch,
-                            model_args=model_args, config=cfg)
+                            model_args=model_args, loss_version=LOSS_VERSION, config=cfg)
     print(f"terminé → {out}")
 
 
